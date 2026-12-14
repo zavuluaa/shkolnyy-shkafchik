@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎒 Мой школьный шкафчик — МКОУ Убинская СОШ №2</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Nunito', sans-serif; min-height: 100vh; overflow-x: hidden; touch-action: manipulation; }
+body.theme-default { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+body.theme-pink { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+body.theme-green { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+body.theme-orange { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+body.theme-blue { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+.screen { display: none; animation: fadeIn 0.4s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== АВТОРИЗАЦИЯ ===== */
+.auth-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.auth-box { background: rgba(255,255,255,0.98); border-radius: 30px; padding: 40px; max-width: 450px; width: 100%; box-shadow: 0 25px 60px rgba(0,0,0,0.3); }
+.auth-box h1 { text-align: center; color: #5a4fcf; font-size: 2rem; margin-bottom: 10px; }
+.auth-box .subtitle { text-align: center; color: #888; margin-bottom: 30px; }
+.auth-tabs { display: flex; gap: 10px; margin-bottom: 25px; background: #f0f0f0; border-radius: 15px; padding: 5px; }
+.auth-tab { flex: 1; padding: 12px; text-align: center; border-radius: 12px; cursor: pointer; font-weight: 700; color: #666; transition: all 0.3s; border: none; background: transparent; font-size: 1rem; }
+.auth-tab.active { background: linear-gradient(135deg, #667eea, #764ba2); color: white; box-shadow: 0 4px 15px rgba(102,126,234,0.4); }
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-weight: 700; color: #444; margin-bottom: 6px; }
+.form-group input, .form-group select { width: 100%; padding: 14px 16px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 1rem; font-family: inherit; transition: all 0.3s; background: #f8f9fa; }
+.form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; background: white; box-shadow: 0 0 0 4px rgba(102,126,234,0.1); }
+.btn { padding: 14px 28px; border: none; border-radius: 50px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; touch-action: manipulation; min-height: 48px; }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: white; width: 100%; justify-content: center; padding: 16px; font-size: 1.1rem; box-shadow: 0 6px 20px rgba(102,126,234,0.4); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(102,126,234,0.6); }
+.btn-secondary { background: #f0f0f0; color: #555; }
+.btn-success { background: linear-gradient(135deg, #51cf66, #40c057); color: white; }
+
+/* ===== АНИМАЦИЯ ОТКРЫТИЯ ===== */
+.locker-open-overlay { position: fixed; inset: 0; z-index: 3000; display: none; pointer-events: none; }
+.door { flex: 1; height: 100%; background: linear-gradient(145deg, #a08060, #6b5340); position: relative; transition: transform 1.3s cubic-bezier(0.65, 0, 0.35, 1); box-shadow: inset 0 0 40px rgba(0,0,0,0.4); }
+.door::before { content: ''; position: absolute; inset: 20px; border: 3px solid rgba(255,255,255,0.15); border-radius: 10px; }
+.door::after { content: ''; position: absolute; top: 50%; width: 12px; height: 60px; background: linear-gradient(90deg, #ffd700, #cc8800); border-radius: 6px; transform: translateY(-50%); box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+.door-left { transform-origin: left center; }
+.door-left::after { right: 15px; }
+.door-right { transform-origin: right center; }
+.door-right::after { left: 15px; }
+.locker-open-overlay.opening .door-left { transform: perspective(800px) rotateY(-95deg); }
+.locker-open-overlay.opening .door-right { transform: perspective(800px) rotateY(95deg); }
+
+/* ===== ШКАФЧИК ===== */
+.locker-container { min-height: 100vh; padding: 30px 20px; display: flex; flex-direction: column; align-items: center; }
+.locker-header { text-align: center; margin-bottom: 30px; color: white; }
+.locker-header h1 { font-size: 2.2rem; text-shadow: 2px 2px 10px rgba(0,0,0,0.3); margin-bottom: 5px; }
+.locker-header .student-info { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.locker-header .student-name { font-size: 1.3rem; font-weight: 700; background: rgba(255,255,255,0.2); padding: 8px 20px; border-radius: 20px; backdrop-filter: blur(10px); }
+.locker-header .class-badge { background: rgba(255,255,255,0.3); padding: 5px 15px; border-radius: 15px; font-size: 1rem; }
+.locker { width: 100%; max-width: 950px; background: linear-gradient(145deg, #8b7355, #6b5340); border-radius: 25px; padding: 25px; box-shadow: 0 20px 60px rgba(0,0,0,0.4); border: 4px solid #5a4330; position: relative; }
+.locker-nameplate { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #ffd700, #ffaa00); color: #5a4330; padding: 8px 25px; border-radius: 20px; font-weight: 800; font-size: 1.1rem; box-shadow: 0 4px 10px rgba(0,0,0,0.3); border: 2px solid #cc8800; white-space: nowrap; }
+.locker-shelves { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
+.shelf { background: linear-gradient(145deg, #c9a87c, #a88860); border-radius: 12px; padding: 18px; cursor: pointer; transition: all 0.3s; border: 3px solid #8b7355; box-shadow: 0 5px 15px rgba(0,0,0,0.2), inset 0 2px 5px rgba(255,255,255,0.3); position: relative; overflow: hidden; min-height: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.shelf:hover { transform: translateY(-5px) scale(1.02); }
+.shelf:active { transform: scale(0.97); }
+.shelf-icon { font-size: 2.8rem; margin-bottom: 8px; }
+.shelf-title { font-weight: 800; color: #3d2e1f; font-size: 1rem; }
+.shelf-desc { font-size: 0.8rem; color: #5a4330; margin-top: 4px; font-weight: 600; }
+.shelf-badge { position: absolute; top: 8px; right: 8px; background: #ff4757; color: white; padding: 3px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: 700; }
+.charms { position: absolute; top: -10px; right: 20px; display: flex; gap: 5px; z-index: 10; }
+.charm { font-size: 1.8rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+/* ===== МОДАЛЬНЫЕ ОКНА ===== */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
+.modal-overlay.active { display: flex; animation: fadeIn 0.3s; }
+.modal { background: white; border-radius: 25px; padding: 30px; max-width: 750px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: 0 25px 60px rgba(0,0,0,0.5); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 3px solid #f0f0f0; }
+.modal-header h2 { color: #5a4fcf; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+.modal-close { background: #f0f0f0; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; transition: all 0.3s; color: #666; }
+.modal-close:hover { background: #ff4757; color: white; transform: rotate(90deg); }
+
+/* ===== ОБЩИЕ СТИЛИ ===== */
+.schedule-item { display: flex; align-items: center; padding: 12px 15px; background: #f8f9fa; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid #667eea; }
+.schedule-time { font-weight: 800; color: #667eea; min-width: 70px; }
+.schedule-subject { flex: 1; font-weight: 700; color: #333; }
+.schedule-teacher { font-size: 0.85rem; color: #888; }
+.schedule-room { background: #667eea; color: white; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; }
+.homework-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.homework-column h3 { color: #5a4fcf; margin-bottom: 15px; }
+.homework-item { background: #f8f9fa; padding: 12px; border-radius: 10px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+.homework-item.done { background: #e8f5e9; text-decoration: line-through; opacity: 0.7; }
+.homework-item input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; accent-color: #51cf66; }
+.homework-subject { font-weight: 700; color: #333; min-width: 80px; }
+.homework-task { flex: 1; color: #555; }
+.countdown-timer { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 25px; border-radius: 20px; text-align: center; margin-bottom: 20px; }
+.countdown-timer .time { font-size: 3rem; font-weight: 900; font-family: 'Courier New', monospace; }
+.empty-state { text-align: center; padding: 40px 20px; color: #999; }
+.empty-state i { font-size: 4rem; margin-bottom: 15px; opacity: 0.5; }
+.notebook-area { width: 100%; min-height: 200px; padding: 15px; border: 2px solid #e0e0e0; border-radius: 12px; font-family: inherit; font-size: 1rem; resize: vertical; }
+.notebook-photos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+.notebook-photo { width: 100px; height: 100px; border-radius: 10px; object-fit: cover; border: 2px solid #e0e0e0; }
+.cheat-card { background: linear-gradient(135deg, #fff9db, #ffe066); padding: 20px; border-radius: 15px; margin-bottom: 15px; border-left: 5px solid #ffd43b; }
+.cheat-card h4 { color: #5a4fcf; margin-bottom: 10px; }
+.cheat-card .formula { background: white; padding: 10px; border-radius: 8px; font-family: 'Courier New', monospace; margin: 8px 0; font-weight: 700; }
+.cheat-card p { color: #555; line-height: 1.6; }
+.reminder-banner { background: linear-gradient(135deg, #ff6b6b, #ee5a6f); color: white; padding: 15px 20px; border-radius: 15px; margin-bottom: 15px; display: flex; align-items: center; gap: 12px; }
+.design-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-top: 15px; }
+.design-option { padding: 20px; border-radius: 15px; cursor: pointer; text-align: center; transition: all 0.3s; border: 3px solid transparent; }
+.design-option:hover { transform: scale(1.05); }
+.design-option.selected { border-color: #667eea; box-shadow: 0 5px 15px rgba(102,126,234,0.4); }
+.design-option .preview { height: 60px; border-radius: 10px; margin-bottom: 8px; }
+.charms-selector { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+.charm-option { font-size: 2rem; padding: 10px; background: #f0f0f0; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+.charm-option:hover { transform: scale(1.2); }
+.charm-option.selected { background: #667eea; }
+.duty-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+.duty-table th, .duty-table td { padding: 14px; text-align: center; border-bottom: 2px solid #eee; }
+.duty-table th { background: #667eea; color: white; font-weight: 700; }
+.duty-table tr.current-week { background: linear-gradient(90deg, #fff9db, #ffe066); font-weight: 800; }
+.duty-table tr:hover { background: #f8f9fa; }
+.menu-day { background: linear-gradient(135deg, #fff3e0, #ffe0b2); padding: 20px; border-radius: 15px; margin-bottom: 15px; border-left: 5px solid #ff9800; }
+.menu-day h3 { color: #e65100; margin-bottom: 15px; }
+.menu-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: white; border-radius: 10px; margin-bottom: 8px; }
+.menu-item-name { font-weight: 700; color: #333; }
+.menu-item-price { font-weight: 800; color: #e65100; background: #fff3e0; padding: 6px 14px; border-radius: 20px; }
+.menu-total { text-align: right; font-size: 1.3rem; font-weight: 800; color: #e65100; margin-top: 15px; padding-top: 15px; border-top: 2px dashed #ff9800; }
+
+/* ===== КАРТА ШКОЛЫ ===== */
+.school-map { background: #f8f9fa; border-radius: 15px; padding: 20px; }
+.floor { background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; border: 2px solid #e0e0e0; }
+.floor-title { font-size: 1.2rem; font-weight: 800; color: #5a4fcf; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.rooms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.room { background: linear-gradient(135deg, #e8ecff, #d4d9ff); padding: 12px; border-radius: 10px; text-align: center; border: 2px solid #667eea; transition: all 0.3s; }
+.room:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(102,126,234,0.3); }
+.room-number { font-weight: 800; color: #5a4fcf; font-size: 1.1rem; }
+.room-name { font-size: 0.85rem; color: #666; margin-top: 4px; }
+.room-special { background: linear-gradient(135deg, #ffe0b2, #ffcc80); border-color: #ff9800; }
+.room-special .room-number { color: #e65100; }
+
+/* ===== ФИЗКУЛЬТМИНУТКА ===== */
+.relax-game { background: linear-gradient(135deg, #e0f7fa, #b2ebf2); border-radius: 15px; padding: 20px; text-align: center; }
+.relax-tabs { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; justify-content: center; }
+.relax-tab { padding: 10px 18px; border-radius: 20px; cursor: pointer; font-weight: 700; background: white; border: 2px solid #667eea; color: #667eea; transition: all 0.3s; }
+.relax-tab.active { background: #667eea; color: white; }
+.exercise-card { background: white; padding: 20px; border-radius: 15px; margin: 15px 0; }
+.exercise-emoji { font-size: 4rem; margin-bottom: 10px; }
+.exercise-title { font-size: 1.3rem; font-weight: 800; color: #5a4fcf; margin-bottom: 10px; }
+.exercise-desc { font-size: 1.05rem; color: #555; line-height: 1.6; }
+.catch-game { background: white; border-radius: 15px; padding: 15px; margin-top: 15px; }
+.game-field { width: 100%; height: 250px; background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border-radius: 12px; position: relative; overflow: hidden; cursor: crosshair; touch-action: none; }
+.catch-target { position: absolute; font-size: 2.5rem; cursor: pointer; transition: transform 0.2s; user-select: none; }
+.catch-target:hover { transform: scale(1.3); }
+.game-score { font-size: 1.5rem; font-weight: 800; color: #5a4fcf; margin-top: 10px; }
+
+/* ===== ЧТО ВЫУЧИТЬ ===== */
+.learn-card { background: linear-gradient(135deg, #f3e5f5, #e1bee7); padding: 20px; border-radius: 15px; margin-bottom: 15px; border-left: 5px solid #9c27b0; }
+.learn-card h4 { color: #5a4fcf; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.learn-card .subject-tag { display: inline-block; padding: 4px 12px; background: #9c27b0; color: white; border-radius: 12px; font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; }
+.learn-card .content { font-size: 1.05rem; color: #333; line-height: 1.6; white-space: pre-wrap; font-family: 'Courier New', monospace; background: white; padding: 15px; border-radius: 10px; }
+
+/* ===== АВАТАРЫ ===== */
+.avatar-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 15px; margin-top: 15px; }
+.avatar-option { padding: 15px; background: #f0f0f0; border-radius: 15px; cursor: pointer; text-align: center; transition: all 0.3s; border: 3px solid transparent; }
+.avatar-option:hover { transform: scale(1.05); }
+.avatar-option.selected { border-color: #667eea; background: #e8ecff; }
+.avatar-option .emoji { font-size: 3rem; }
+.avatar-upload-area { margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 12px; text-align: center; border: 2px dashed #667eea; cursor: pointer; }
+.avatar-upload-area:hover { background: #e8ecff; }
+
+/* ===== БИБЛИОТЕКА ===== */
+.book-item { background: linear-gradient(135deg, #fff3e0, #ffe0b2); padding: 15px; border-radius: 12px; margin-bottom: 12px; border-left: 5px solid #ff9800; display: flex; align-items: center; gap: 15px; }
+.book-emoji { font-size: 2.5rem; }
+.book-info { flex: 1; }
+.book-title { font-weight: 800; color: #333; font-size: 1.1rem; }
+.book-author { color: #666; font-size: 0.9rem; }
+.book-status { padding: 6px 12px; border-radius: 15px; font-size: 0.85rem; font-weight: 700; }
+.book-status.available { background: #e8f5e9; color: #2e7d32; }
+.book-status.taken { background: #ffebee; color: #c62828; }
+
+/* ===== АВАТАР В ПРОФИЛЕ ===== */
+.profile-avatar-display { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.2); margin-right: 15px; }
+
+.notification { position: fixed; top: 20px; right: 20px; background: white; padding: 15px 25px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 2000; display: none; align-items: center; gap: 12px; animation: slideIn 0.3s; max-width: 350px; }
+.notification.show { display: flex; }
+.notification.success { border-left: 5px solid #51cf66; }
+.notification.info { border-left: 5px solid #667eea; }
+.notification.warning { border-left: 5px solid #ffd43b; }
+@keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
+@media (max-width: 768px) {
+    .auth-box { padding: 30px 20px; }
+    .auth-box h1 { font-size: 1.6rem; }
+    .locker-container { padding: 20px 10px; }
+    .locker-header h1 { font-size: 1.6rem; }
+    .locker { padding: 20px 15px; }
+    .locker-shelves { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .shelf { min-height: 110px; padding: 15px 10px; }
+    .shelf-icon { font-size: 2.2rem; }
+    .shelf-title { font-size: 0.9rem; }
+    .shelf-desc { font-size: 0.75rem; }
+    .modal { padding: 20px 15px; max-height: 90vh; }
+    .modal-header h2 { font-size: 1.2rem; }
+    .homework-columns { grid-template-columns: 1fr; gap: 15px; }
+    .duty-table { font-size: 0.8rem; }
+    .duty-table th, .duty-table td { padding: 8px; }
+    .rooms-grid { grid-template-columns: repeat(2, 1fr); }
+    .countdown-timer .time { font-size: 2.2rem; }
+    .avatar-selector { grid-template-columns: repeat(3, 1fr); }
+    .book-item { flex-direction: column; text-align: center; }
+}
+
+@media (max-width: 480px) {
+    body { padding: 0; }
+    .auth-container { padding: 10px; }
+    .auth-box { padding: 25px 15px; border-radius: 20px; }
+    .auth-box h1 { font-size: 1.4rem; }
+    .locker-header h1 { font-size: 1.3rem; }
+    .locker-header .student-name { font-size: 1rem; padding: 6px 12px; }
+    .locker-header .class-badge { font-size: 0.9rem; padding: 4px 10px; }
+    .locker { padding: 15px 10px; border-radius: 20px; }
+    .locker-nameplate { font-size: 0.9rem; padding: 6px 15px; }
+    .locker-shelves { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .shelf { min-height: 100px; padding: 12px 8px; }
+    .shelf-icon { font-size: 2rem; }
+    .shelf-title { font-size: 0.85rem; }
+    .shelf-desc { font-size: 0.7rem; }
+    .shelf-badge { font-size: 0.65rem; padding: 2px 6px; }
+    .modal { padding: 15px 12px; border-radius: 20px; }
+    .modal-header h2 { font-size: 1.1rem; }
+    .modal-close { width: 35px; height: 35px; font-size: 1.1rem; }
+    .schedule-item { padding: 10px; flex-wrap: wrap; }
+    .schedule-time { min-width: 60px; font-size: 0.9rem; }
+    .schedule-subject { font-size: 0.95rem; }
+    .schedule-room { font-size: 0.75rem; }
+    .homework-item { padding: 10px; }
+    .homework-subject { min-width: 70px; font-size: 0.9rem; }
+    .homework-task { font-size: 0.9rem; }
+    .countdown-timer { padding: 15px; }
+    .countdown-timer .time { font-size: 2rem; }
+    .rooms-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .room { padding: 10px 8px; }
+    .room-number { font-size: 0.95rem; }
+    .room-name { font-size: 0.75rem; }
+    .exercise-emoji { font-size: 3rem; }
+    .exercise-title { font-size: 1.1rem; }
+    .exercise-desc { font-size: 0.95rem; }
+    .game-field { height: 200px; }
+    .catch-target { font-size: 2rem; }
+    .avatar-selector { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .avatar-option { padding: 10px; }
+    .avatar-option .emoji { font-size: 2.5rem; }
+    .menu-item { padding: 10px; flex-wrap: wrap; gap: 5px; }
+    .menu-item-name { font-size: 0.95rem; }
+    .menu-item-price { font-size: 0.9rem; }
+    .learn-card { padding: 15px; }
+    .learn-card .content { font-size: 0.95rem; padding: 12px; }
+    .book-item { padding: 12px; }
+    .book-emoji { font-size: 2rem; }
+    .book-title { font-size: 1rem; }
+    .btn { padding: 12px 20px; font-size: 0.95rem; }
+    .btn-primary { padding: 14px; font-size: 1rem; }
+}
+
+@media (max-width: 360px) {
+    .locker-shelves { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .shelf { min-height: 90px; padding: 10px 6px; }
+    .shelf-icon { font-size: 1.8rem; }
+    .shelf-title { font-size: 0.8rem; }
+    .shelf-desc { font-size: 0.65rem; }
+    .locker-header h1 { font-size: 1.1rem; }
+    .rooms-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+    .locker-container { padding: 10px; }
+    .locker-header { margin-bottom: 15px; }
+    .locker-header h1 { font-size: 1.3rem; }
+    .locker-shelves { grid-template-columns: repeat(4, 1fr); }
+    .shelf { min-height: 80px; }
+}
+
+.modal::-webkit-scrollbar { width: 8px; }
+.modal::-webkit-scrollbar-track { background: #f0f0f0; border-radius: 4px; }
+.modal::-webkit-scrollbar-thumb { background: #667eea; border-radius: 4px; }
+</style>
+</head>
+<body class="theme-default">
+
+<!-- ===== АВТОРИЗАЦИЯ ===== -->
+<div id="authScreen" class="screen active">
+    <div class="auth-container">
+        <div class="auth-box">
+            <h1>🎒 Мой шкафчик</h1>
+            <p class="subtitle">МКОУ Убинская СОШ №2</p>
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchTab('login', this)">Вход</button>
+                <button class="auth-tab" onclick="switchTab('register', this)">Регистрация</button>
+            </div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group"><label><i class="fas fa-user"></i> ФИО</label><input type="text" id="loginName" required placeholder="Иванов Иван Иванович"></div>
+                <div class="form-group"><label><i class="fas fa-graduation-cap"></i> Класс</label><select id="loginClass" required><option value="">-- Выберите класс --</option><option value="5А">5 А</option><option value="5Б">5 Б</option><option value="6А">6 А</option><option value="6Б">6 Б</option><option value="7А">7 А</option><option value="7Б">7 Б</option><option value="8А">8 А</option><option value="9А">9 А</option><option value="10А">10 А</option><option value="11А">11 А</option></select></div>
+                <div class="form-group"><label><i class="fas fa-lock"></i> Пароль</label><input type="password" id="loginPassword" required placeholder="Введите пароль"></div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Войти</button>
+            </form>
+            <form id="registerForm" style="display:none" onsubmit="handleRegister(event)">
+                <div class="form-group"><label><i class="fas fa-user"></i> ФИО</label><input type="text" id="regName" required placeholder="Иванов Иван Иванович"></div>
+                <div class="form-group"><label><i class="fas fa-graduation-cap"></i> Класс</label><select id="regClass" required><option value="">-- Выберите класс --</option><option value="5А">5 А</option><option value="5Б">5 Б</option><option value="6А">6 А</option><option value="6Б">6 Б</option><option value="7А">7 А</option><option value="7Б">7 Б</option><option value="8А">8 А</option><option value="9А">9 А</option><option value="10А">10 А</option><option value="11А">11 А</option></select></div>
+                <div class="form-group"><label><i class="fas fa-lock"></i> Пароль</label><input type="password" id="regPassword" required placeholder="Мин. 4 символа" minlength="4"></div>
+                <div class="form-group"><label><i class="fas fa-lock"></i> Повторите пароль</label><input type="password" id="regPassword2" required placeholder="Повторите пароль"></div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-user-plus"></i> Зарегистрироваться</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== АНИМАЦИЯ ОТКРЫТИЯ ===== -->
+<div id="lockerOpenOverlay" class="locker-open-overlay" style="display:none;">
+    <div class="door door-left"></div>
+    <div class="door door-right"></div>
+</div>
+
+<!-- ===== ШКАФЧИК ===== -->
+<div id="lockerScreen" class="screen">
+    <div class="locker-container">
+        <div class="locker-header">
+            <h1>🎒 Мой школьный шкафчик</h1>
+            <p style="color: rgba(255,255,255,0.9); font-size: 1rem; margin-top: 5px;">МКОУ Убинская СОШ №2</p>
+            <div class="student-info">
+                <img id="studentAvatar" class="profile-avatar-display" src="" alt="Avatar" style="display:none;">
+                <span class="student-name" id="studentNameDisplay">Ученик</span>
+                <span class="class-badge" id="studentClassDisplay">5А</span>
+            </div>
+        </div>
+        <div class="locker">
+            <div class="locker-nameplate" id="lockerNameplate">Иванов И.И.</div>
+            <div class="charms" id="charmsDisplay"></div>
+            <div class="locker-shelves">
+                <div class="shelf" onclick="openModal('schedule')"><div class="shelf-icon">📅</div><div class="shelf-title">Расписание</div><div class="shelf-desc" id="todayDate">Сегодня</div></div>
+                <div class="shelf" onclick="openModal('homework')"><div class="shelf-icon">📚</div><div class="shelf-title">Домашка</div><div class="shelf-desc">Сегодня и завтра</div><div class="shelf-badge" id="hwBadge">0</div></div>
+                <div class="shelf" onclick="openModal('clubs')"><div class="shelf-icon">🎨</div><div class="shelf-title">Кружки</div><div class="shelf-desc" id="clubsCount">0 кружков</div></div>
+                <div class="shelf" onclick="openModal('diary')"><div class="shelf-icon">📖</div><div class="shelf-title">Дневник</div><div class="shelf-desc">Оценки</div></div>
+                <div class="shelf" onclick="openModal('duty')"><div class="shelf-icon">🧹</div><div class="shelf-title">Дежурства</div><div class="shelf-desc">По неделям</div></div>
+                <div class="shelf" onclick="openModal('canteen')"><div class="shelf-icon">🍽️</div><div class="shelf-title">Столовая</div><div class="shelf-desc">Меню и цены</div></div>
+                <div class="shelf" onclick="openModal('learn')"><div class="shelf-icon">🧠</div><div class="shelf-title">Что выучить</div><div class="shelf-desc">Стихи и формулы</div><div class="shelf-badge">3</div></div>
+                <div class="shelf" onclick="openModal('relax')"><div class="shelf-icon">🧘</div><div class="shelf-title">Физкультминутка</div><div class="shelf-desc">Игра на перемене</div></div>
+                <div class="shelf" onclick="openModal('map')"><div class="shelf-icon">🗺️</div><div class="shelf-title">Карта школы</div><div class="shelf-desc">2 этажа</div></div>
+                <div class="shelf" onclick="openModal('library')"><div class="shelf-icon">📚</div><div class="shelf-title">Библиотека</div><div class="shelf-desc">Книги</div></div>
+                <div class="shelf" onclick="openModal('timer')"><div class="shelf-icon">⏰</div><div class="shelf-title">Таймер</div><div class="shelf-desc">До перемены</div></div>
+                <div class="shelf" onclick="openModal('notebook')"><div class="shelf-icon">📝</div><div class="shelf-title">Блокнот</div><div class="shelf-desc">Заметки и фото</div></div>
+                <div class="shelf" onclick="openModal('cheats')"><div class="shelf-icon">📋</div><div class="shelf-title">Шпаргалки</div><div class="shelf-desc">Правила и формулы</div></div>
+                <div class="shelf" onclick="openModal('reminders')"><div class="shelf-icon">🔔</div><div class="shelf-title">Напоминания</div><div class="shelf-desc">Контрольные</div><div class="shelf-badge" id="reminderBadge">0</div></div>
+                <div class="shelf" onclick="openModal('avatar')"><div class="shelf-icon">👤</div><div class="shelf-title">Мой аватар</div><div class="shelf-desc">Выбрать образ</div></div>
+                <div class="shelf" onclick="openModal('design')"><div class="shelf-icon">🎨</div><div class="shelf-title">Дизайн</div><div class="shelf-desc">Брелки и тема</div></div>
+                <div class="shelf" onclick="openModal('shoes')"><div class="shelf-icon">👟</div><div class="shelf-title">Сменка</div><div class="shelf-desc">Не забудь!</div></div>
+                <div class="shelf" onclick="logout()" style="background: linear-gradient(145deg, #ff6b6b, #ee5a6f);"><div class="shelf-icon">🚪</div><div class="shelf-title" style="color:white">Выйти</div><div class="shelf-desc" style="color:rgba(255,255,255,0.8)">Закрыть шкафчик</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== МОДАЛЬНЫЕ ОКНА ===== -->
+<div class="modal-overlay" id="modal-schedule"><div class="modal"><div class="modal-header"><h2><i class="fas fa-calendar-day"></i> Расписание на сегодня</h2><button class="modal-close" onclick="closeModal('schedule')"><i class="fas fa-times"></i></button></div><div id="scheduleContent"></div></div></div>
+
+<div class="modal-overlay" id="modal-homework"><div class="modal"><div class="modal-header"><h2><i class="fas fa-book"></i> Домашнее задание</h2><button class="modal-close" onclick="closeModal('homework')"><i class="fas fa-times"></i></button></div><div class="homework-columns"><div class="homework-column"><h3><i class="fas fa-calendar-day"></i> На сегодня</h3><div id="homeworkToday"></div></div><div class="homework-column"><h3><i class="fas fa-calendar-plus"></i> На завтра</h3><div id="homeworkTomorrow"></div></div></div></div></div>
+
+<div class="modal-overlay" id="modal-clubs"><div class="modal"><div class="modal-header"><h2><i class="fas fa-palette"></i> Кружки сегодня</h2><button class="modal-close" onclick="closeModal('clubs')"><i class="fas fa-times"></i></button></div><div id="clubsContent"></div></div></div>
+
+<div class="modal-overlay" id="modal-diary"><div class="modal"><div class="modal-header"><h2><i class="fas fa-book-open"></i> Дневник</h2><button class="modal-close" onclick="closeModal('diary')"><i class="fas fa-times"></i></button></div><div class="empty-state"><i class="fas fa-inbox"></i><h3>Оценок пока нет</h3><p>Здесь будут отображаться ваши оценки по предметам</p></div></div></div>
+
+<div class="modal-overlay" id="modal-duty"><div class="modal"><div class="modal-header"><h2><i class="fas fa-broom"></i> График дежурств</h2><button class="modal-close" onclick="closeModal('duty')"><i class="fas fa-times"></i></button></div><div id="dutyContent"></div></div></div>
+
+<div class="modal-overlay" id="modal-canteen"><div class="modal"><div class="modal-header"><h2><i class="fas fa-utensils"></i> Меню столовой</h2><button class="modal-close" onclick="closeModal('canteen')"><i class="fas fa-times"></i></button></div><div id="canteenContent"></div></div></div>
+
+<div class="modal-overlay" id="modal-learn"><div class="modal"><div class="modal-header"><h2><i class="fas fa-brain"></i> Что выучить сегодня</h2><button class="modal-close" onclick="closeModal('learn')"><i class="fas fa-times"></i></button></div><div id="learnContent"></div></div></div>
+
+<div class="modal-overlay" id="modal-relax"><div class="modal"><div class="modal-header"><h2><i class="fas fa-spa"></i> Физкультминутка</h2><button class="modal-close" onclick="closeModal('relax')"><i class="fas fa-times"></i></button></div><div class="relax-game"><div class="relax-tabs"><div class="relax-tab active" onclick="showRelaxTab('exercises', this)">🤸 Упражнения</div><div class="relax-tab" onclick="showRelaxTab('game', this)">🎮 Игра</div><div class="relax-tab" onclick="showRelaxTab('breathing', this)">🌬️ Дыхание</div></div><div id="relaxContent"></div></div></div></div>
+
+<div class="modal-overlay" id="modal-map"><div class="modal"><div class="modal-header"><h2><i class="fas fa-map"></i> Карта школы</h2><button class="modal-close" onclick="closeModal('map')"><i class="fas fa-times"></i></button></div><div id="mapContent"></div></div></div>
+
+<div class="modal-overlay" id="modal-library"><div class="modal"><div class="modal-header"><h2><i class="fas fa-book-reader"></i> Школьная библиотека</h2><button class="modal-close" onclick="closeModal('library')"><i class="fas fa-times"></i></button></div><div id="libraryContent"></div></div></div>
+
+<div class="modal-overlay" id="modal-timer"><div class="modal"><div class="modal-header"><h2><i class="fas fa-clock"></i> Таймер урока</h2><button class="modal-close" onclick="closeModal('timer')"><i class="fas fa-times"></i></button></div><div class="countdown-timer"><div id="timerLabel">До конца урока</div><div class="time" id="timerDisplay">00:00</div><div id="timerEvent">Урок 1</div></div><div id="lessonSchedule"></div></div></div>
+
+<div class="modal-overlay" id="modal-notebook"><div class="modal"><div class="modal-header"><h2><i class="fas fa-pen"></i> Блокнот</h2><button class="modal-close" onclick="closeModal('notebook')"><i class="fas fa-times"></i></button></div><textarea class="notebook-area" id="notebookText" placeholder="Запишите свои заметки здесь..."></textarea><div style="margin-top:15px"><button class="btn btn-secondary" onclick="document.getElementById('photoInput').click()"><i class="fas fa-camera"></i> Фото</button><input type="file" id="photoInput" accept="image/*" style="display:none" onchange="addPhoto(event)"><button class="btn btn-primary" onclick="saveNotebook()" style="margin-left:10px; width:auto"><i class="fas fa-save"></i> Сохранить</button></div><div class="notebook-photos" id="notebookPhotos"></div></div></div>
+
+<div class="modal-overlay" id="modal-cheats"><div class="modal"><div class="modal-header"><h2><i class="fas fa-scroll"></i> Шпаргалки</h2><button class="modal-close" onclick="closeModal('cheats')"><i class="fas fa-times"></i></button></div><div id="cheatsContent"></div></div></div>
+
+<div class="modal-overlay" id="modal-reminders"><div class="modal"><div class="modal-header"><h2><i class="fas fa-bell"></i> Напоминания</h2><button class="modal-close" onclick="closeModal('reminders')"><i class="fas fa-times"></i></button></div><div id="remindersContent"></div></div></div>
+
+<div class="modal-overlay" id="modal-avatar"><div class="modal"><div class="modal-header"><h2><i class="fas fa-user-circle"></i> Мой аватар</h2><button class="modal-close" onclick="closeModal('avatar')"><i class="fas fa-times"></i></button></div><h3 style="color:#5a4fcf; margin-bottom:10px">👤 Выберите персонажа</h3><div class="avatar-selector" id="avatarSelector"><div class="avatar-option" data-avatar="👦" onclick="selectAvatar('👦', this)"><div class="emoji">👦</div><div>Мальчик</div></div><div class="avatar-option" data-avatar="👧" onclick="selectAvatar('👧', this)"><div class="emoji">👧</div><div>Девочка</div></div><div class="avatar-option" data-avatar="🧑‍🎓" onclick="selectAvatar('🧑‍🎓', this)"><div class="emoji">🧑‍🎓</div><div>Студент</div></div><div class="avatar-option" data-avatar="👩‍🎓" onclick="selectAvatar('👩‍🎓', this)"><div class="emoji">👩‍🎓</div><div>Студентка</div></div><div class="avatar-option" data-avatar="🦸" onclick="selectAvatar('🦸', this)"><div class="emoji">🦸</div><div>Герой</div></div><div class="avatar-option" data-avatar="🧙" onclick="selectAvatar('🧙', this)"><div class="emoji">🧙</div><div>Волшебник</div></div><div class="avatar-option" data-avatar="👽" onclick="selectAvatar('👽', this)"><div class="emoji">👽</div><div>Пришелец</div></div><div class="avatar-option" data-avatar="🤖" onclick="selectAvatar('🤖', this)"><div class="emoji">🤖</div><div>Робот</div></div><div class="avatar-option" data-avatar="🐱" onclick="selectAvatar('🐱', this)"><div class="emoji">🐱</div><div>Котик</div></div><div class="avatar-option" data-avatar="🦊" onclick="selectAvatar('🦊', this)"><div class="emoji">🦊</div><div>Лисичка</div></div><div class="avatar-option" data-avatar="🐼" onclick="selectAvatar('🐼', this)"><div class="emoji">🐼</div><div>Панда</div></div><div class="avatar-option" data-avatar="🦄" onclick="selectAvatar('🦄', this)"><div class="emoji">🦄</div><div>Единорог</div></div></div><h3 style="margin:25px 0 10px; color:#5a4fcf">📷 Или загрузите своё фото</h3><div class="avatar-upload-area" onclick="document.getElementById('avatarFileInput').click()"><i class="fas fa-cloud-upload-alt" style="font-size:2rem; color:#667eea"></i><p style="margin-top:10px; color:#666">Нажмите, чтобы загрузить фото</p><input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="uploadCustomAvatar(event)"></div><div style="text-align:center; margin-top:20px"><img id="avatarPreview" style="width:120px; height:120px; border-radius:50%; object-fit:cover; border:4px solid #667eea; display:none;"></div><button class="btn btn-primary" onclick="saveAvatar()" style="margin-top:20px"><i class="fas fa-save"></i> Сохранить аватар</button></div></div>
+
+<div class="modal-overlay" id="modal-design"><div class="modal"><div class="modal-header"><h2><i class="fas fa-paint-brush"></i> Дизайн шкафчика</h2><button class="modal-close" onclick="closeModal('design')"><i class="fas fa-times"></i></button></div><h3 style="color:#5a4fcf">🎨 Цветовая тема</h3><div class="design-options"><div class="design-option" data-theme="default" onclick="selectTheme('default', this)"><div class="preview" style="background: linear-gradient(135deg, #667eea, #764ba2)"></div>Фиолетовый</div><div class="design-option" data-theme="pink" onclick="selectTheme('pink', this)"><div class="preview" style="background: linear-gradient(135deg, #f093fb, #f5576c)"></div>Розовый</div><div class="design-option" data-theme="green" onclick="selectTheme('green', this)"><div class="preview" style="background: linear-gradient(135deg, #43e97b, #38f9d7)"></div>Зелёный</div><div class="design-option" data-theme="orange" onclick="selectTheme('orange', this)"><div class="preview" style="background: linear-gradient(135deg, #fa709a, #fee140)"></div>Оранжевый</div><div class="design-option" data-theme="blue" onclick="selectTheme('blue', this)"><div class="preview" style="background: linear-gradient(135deg, #4facfe, #00f2fe)"></div>Голубой</div></div><h3 style="margin:25px 0 10px; color:#5a4fcf">🔑 Брелки (до 3)</h3><div class="charms-selector"><div class="charm-option" data-charm="⭐" onclick="toggleCharm(this)">⭐</div><div class="charm-option" data-charm="🌸" onclick="toggleCharm(this)">🌸</div><div class="charm-option" data-charm="🎮" onclick="toggleCharm(this)">🎮</div><div class="charm-option" data-charm="🎵" onclick="toggleCharm(this)">🎵</div><div class="charm-option" data-charm="⚽" onclick="toggleCharm(this)">⚽</div><div class="charm-option" data-charm="📚" onclick="toggleCharm(this)">📚</div><div class="charm-option" data-charm="🎨" onclick="toggleCharm(this)">🎨</div><div class="charm-option" data-charm="🚀" onclick="toggleCharm(this)">🚀</div><div class="charm-option" data-charm="🌈" onclick="toggleCharm(this)">🌈</div><div class="charm-option" data-charm="💎" onclick="toggleCharm(this)">💎</div></div><button class="btn btn-primary" onclick="saveDesign()" style="margin-top:20px"><i class="fas fa-save"></i> Сохранить дизайн</button></div></div>
+
+<div class="modal-overlay" id="modal-shoes"><div class="modal"><div class="modal-header"><h2><i class="fas fa-shoe-prints"></i> Сменка</h2><button class="modal-close" onclick="closeModal('shoes')"><i class="fas fa-times"></i></button></div><div style="text-align:center; padding:30px"><div style="font-size:6rem">👟</div><h3 style="color:#5a4fcf; margin:15px 0">Не забудь сменку!</h3><p style="color:#666">Завтра в школу — не забудь взять сменную обувь. Чистая сменка — залог хорошего настроения! 😊</p><div style="margin-top:25px; padding:20px; background:#fff9db; border-radius:15px; border-left:5px solid #ffd43b"><strong>💡 Совет:</strong> Держи сменку в шкафчике, чтобы не носить каждый день!</div></div></div></div>
+
+<div class="notification" id="notification"><i class="fas fa-info-circle" style="font-size:1.5rem; color:#667eea"></i><span id="notificationText"></span></div>
+
+<script>
+// ===== ДАННЫЕ =====
+const scheduleData = {
+    1: [{time:'08:30', subject:'Русский язык', teacher:'Иванова М.П.', room:'205'},{time:'09:25', subject:'Математика', teacher:'Петрова А.С.', room:'301'},{time:'10:20', subject:'Литература', teacher:'Сидорова Е.В.', room:'205'},{time:'11:15', subject:'Окружающий мир', teacher:'Козлова Н.И.', room:'210'},{time:'12:10', subject:'Физкультура', teacher:'Смирнов Д.А.', room:'Спортзал'}],
+    2: [{time:'08:30', subject:'Математика', teacher:'Петрова А.С.', room:'301'},{time:'09:25', subject:'Русский язык', teacher:'Иванова М.П.', room:'205'},{time:'10:20', subject:'Английский', teacher:'Джонсон К.Л.', room:'208'},{time:'11:15', subject:'Музыка', teacher:'Волкова Т.С.', room:'112'},{time:'12:10', subject:'Технология', teacher:'Новиков П.И.', room:'105'}],
+    3: [{time:'08:30', subject:'Русский язык', teacher:'Иванова М.П.', room:'205'},{time:'09:25', subject:'Математика', teacher:'Петрова А.С.', room:'301'},{time:'10:20', subject:'История', teacher:'Романов В.В.', room:'215'},{time:'11:15', subject:'Физкультура', teacher:'Смирнов Д.А.', room:'Спортзал'},{time:'12:10', subject:'Биология', teacher:'Цветкова А.А.', room:'210'}],
+    4: [{time:'08:30', subject:'Математика', teacher:'Петрова А.С.', room:'301'},{time:'09:25', subject:'География', teacher:'Морозов И.И.', room:'218'},{time:'10:20', subject:'Английский', teacher:'Джонсон К.Л.', room:'208'},{time:'11:15', subject:'Физика', teacher:'Эйнштейнов П.П.', room:'305'},{time:'12:10', subject:'ИЗО', teacher:'Белова О.Р.', room:'115'}],
+    5: [{time:'08:30', subject:'Литература', teacher:'Сидорова Е.В.', room:'205'},{time:'09:25', subject:'Математика', teacher:'Петрова А.С.', room:'301'},{time:'10:20', subject:'Русский язык', teacher:'Иванова М.П.', room:'205'},{time:'11:15', subject:'Химия', teacher:'Реактирова В.В.', room:'303'},{time:'12:10', subject:'Классный час', teacher:'Классный рук.', room:'205'}]
+};
+
+const homeworkData = {
+    1: [{subject:'Русский', task:'Упр. 45, стр. 32'},{subject:'Математика', task:'№ 128, 129, 130'},{subject:'Чтение', task:'Прочитать стр. 45-48'}],
+    2: [{subject:'Математика', task:'№ 135, 136'},{subject:'Русский', task:'Упр. 48'},{subject:'Английский', task:'Выучить слова'}],
+    3: [{subject:'Русский', task:'Упр. 50'},{subject:'Математика', task:'№ 140-142'},{subject:'История', task:'Параграф 12'}],
+    4: [{subject:'Математика', task:'№ 145, 146'},{subject:'География', task:'Контурная карта'},{subject:'Физика', task:'Задачи 1-5'}],
+    5: [{subject:'Чтение', task:'Выучить стих'},{subject:'Математика', task:'№ 150-152'},{subject:'Русский', task:'Упр. 55'}]
+};
+
+const clubsData = {
+    1: [{name:'Шахматный клуб', time:'15:00-16:30', room:'215', teacher:'Гроссмейстер А.А.'},{name:'Робототехника', time:'16:45-18:00', room:'310', teacher:'Инженеров В.В.'}],
+    2: [{name:'Хор', time:'15:00-16:00', room:'112', teacher:'Волкова Т.С.'},{name:'Футбол', time:'16:30-18:00', room:'Спортзал', teacher:'Смирнов Д.А.'}],
+    3: [{name:'Театральная студия', time:'15:00-16:30', room:'108', teacher:'Актёрова И.И.'},{name:'Английский клуб', time:'16:45-17:45', room:'208', teacher:'Джонсон К.Л.'}],
+    4: [{name:'Изостудия', time:'15:00-16:30', room:'115', teacher:'Белова О.Р.'},{name:'Баскетбол', time:'16:45-18:00', room:'Спортзал', teacher:'Смирнов Д.А.'}],
+    5: [{name:'Научный клуб', time:'15:00-16:30', room:'301', teacher:'Петрова А.С.'},{name:'Танцы', time:'16:45-18:00', room:'108', teacher:'Плясова Е.Е.'}]
+};
+
+const cheatsData = [
+    {subject:'📝 Русский язык', title:'Части речи', content:'<p><strong>Существительное</strong> — кто? что?</p><p><strong>Прилагательное</strong> — какой?</p><p><strong>Глагол</strong> — что делать?</p>', formulas:['Падежи: И. Р. Д. В. Т. П.']},
+    {subject:'🔢 Математика', title:'Формулы', content:'<p>Площадь прямоугольника: S = a × b</p><p>Периметр: P = 2(a + b)</p>', formulas:['S = a × b','P = 2(a + b)','V = a × b × c']},
+    {subject:'⚗️ Физика', title:'Основные формулы', content:'<p>Скорость: v = S / t</p><p>Плотность: ρ = m / V</p>', formulas:['v = S/t','ρ = m/V','F = ma']},
+    {subject:'🇬🇧 Английский', title:'Неправильные глаголы', content:'<p>be — was — been</p><p>go — went — gone</p><p>see — saw — seen</p>', formulas:[]},
+    {subject:'🧬 Биология', title:'Клетка', content:'<p><strong>Ядро</strong> — хранит ДНК</p><p><strong>Митохондрии</strong> — энергия</p>', formulas:[]}
+];
+
+const remindersData = [
+    {text:'📊 Контрольная по математике', date:'сегодня', urgent:true},
+    {text:'📚 Сочинение по русскому', date:'завтра', urgent:false},
+    {text:'🎨 Принести краски на ИЗО', date:'завтра', urgent:false},
+    {text:'⚽ Соревнования по футболу', date:'пятница', urgent:false}
+];
+
+const lessonTimes = [
+    {start:'08:30', end:'09:15', name:'1 урок'},{start:'09:25', end:'10:10', name:'2 урок'},
+    {start:'10:20', end:'11:05', name:'3 урок'},{start:'11:15', end:'12:00', name:'4 урок'},
+    {start:'12:10', end:'12:55', name:'5 урок'},{start:'13:05', end:'13:50', name:'6 урок'}
+];
+
+const dutyData = [
+    {week:1, classes:'5А, 6Б', rooms:'1 этаж, рекреация', teacher:'Иванова М.П.'},
+    {week:2, classes:'7А, 8Б', rooms:'2 этаж, столовая', teacher:'Петрова А.С.'},
+    {week:3, classes:'9А, 10А', rooms:'3 этаж, библиотека', teacher:'Сидорова Е.В.'},
+    {week:4, classes:'11А, 5Б', rooms:'Актовый зал, спортзал', teacher:'Смирнов Д.А.'}
+];
+
+function getCurrentWeek() {
+    const now = new Date();
+    const startOfYear = new Date(now.getFullYear(), 0, 1);
+    const days = Math.floor((now - startOfYear) / (24 * 60 * 60 * 1000));
+    return Math.ceil((days + startOfYear.getDay() + 1) / 7) % 4 || 4;
+}
+
+const canteenMenu = {
+    1: {soup:['Борщ со сметаной', 45], second:['Картофельное пюре с курицей', 65], drink:['Компот из сухофруктов', 25], extra:['Булочка с маком', 18]},
+    2: {soup:['Куриный суп с лапшой', 40], second:['Плов с говядиной', 70], drink:['Морковный сок', 35], extra:['Сырник', 22]},
+    3: {soup:['Щи из свежей капусты', 42], second:['Макароны по-флотски', 60], drink:['Кисель ягодный', 28], extra:['Печенье овсяное', 15]},
+    4: {soup:['Солянка мясная', 50], second:['Рис с котлетой', 68], drink:['Чай с лимоном', 20], extra:['Ватрушка с творогом', 25]},
+    5: {soup:['Гороховый суп', 38], second:['Драники со сметаной', 55], drink:['Молочный коктейль', 40], extra:['Пирожок с яблоком', 20]}
+};
+
+// Карта школы МКОУ Убинская СОШ №2
+const schoolMapData = {
+    1: [
+        {number:'101', name:'Кабинет директора', special:true},
+        {number:'102', name:'Учительская', special:true},
+        {number:'103', name:'Медкабинет', special:true},
+        {number:'104', name:'Библиотека', special:true},
+        {number:'105', name:'Столовая', special:true},
+        {number:'106', name:'Актовый зал', special:true},
+        {number:'107', name:'Спортзал', special:true},
+        {number:'108', name:'Гардероб', special:false},
+        {number:'109', name:'Туалет', special:false},
+        {number:'110', name:'Кабинет 5А', special:false}
+    ],
+    2: [
+        {number:'201', name:'Кабинет математики', special:false},
+        {number:'202', name:'Кабинет русского', special:false},
+        {number:'203', name:'Кабинет литературы', special:false},
+        {number:'204', name:'Кабинет истории', special:false},
+        {number:'205', name:'Кабинет биологии', special:false},
+        {number:'206', name:'Кабинет географии', special:false},
+        {number:'207', name:'Кабинет физики', special:false},
+        {number:'208', name:'Кабинет химии', special:false},
+        {number:'209', name:'Компьютерный класс', special:true},
+        {number:'210', name:'Кабинет ИЗО', special:false}
+    ]
+};
+
+// Что выучить
+const learnData = [
+    {subject:'📝 Литература', title:'Стихотворение А.С. Пушкина "Зимнее утро"', content:'Мороз и солнце; день чудесный!\nЕщё ты дремлешь, друг прелестный —\nПора, красавица, проснись:\nОткрой сомкнуты негой взоры\nНавстречу северной Авроры,\nЗвездою севера явись!'},
+    {subject:'🔢 Математика', title:'Таблица умножения на 7', content:'7 × 1 = 7\n7 × 2 = 14\n7 × 3 = 21\n7 × 4 = 28\n7 × 5 = 35\n7 × 6 = 42\n7 × 7 = 49\n7 × 8 = 56\n7 × 9 = 63\n7 × 10 = 70'},
+    {subject:'🧬 Биология', title:'Строение клетки', content:'🔬 Клетка состоит из:\n• Ядро — хранит ДНК\n• Митохондрии — энергия\n• Мембрана — защита\n• Цитоплазма — внутренняя среда\n• Рибосомы — синтез белка'},
+    {subject:'🌍 География', title:'Столицы стран', content:'🇷🇺 Россия — Москва\n🇺🇸 США — Вашингтон\n🇫🇷 Франция — Париж\n🇬🇧 Великобритания — Лондон\n🇩🇪 Германия — Берлин\n🇯🇵 Япония — Токио\n🇨🇳 Китай — Пекин'},
+    {subject:'⚗️ Физика', title:'Формулы механики', content:'• Скорость: v = S / t\n• Плотность: ρ = m / V\n• Сила: F = m × a\n• Давление: P = F / S\n• Работа: A = F × S'},
+    {subject:'🇬🇧 Английский', title:'Топ-10 неправильных глаголов', content:'be — was/were — been\nhave — had — had\ngo — went — gone\ndo — did — done\nsee — saw — seen\ntake — took — taken\ncome — came — come\nknow — knew — known\nget — got — gotten\ngive — gave — given'}
+];
+
+// Библиотека
+const libraryData = [
+    {emoji:'📕', title:'Война и мир', author:'Л.Н. Толстой', status:'available'},
+    {emoji:'📗', title:'Преступление и наказание', author:'Ф.М. Достоевский', status:'available'},
+    {emoji:'📘', title:'Евгений Онегин', author:'А.С. Пушкин', status:'taken'},
+    {emoji:'📙', title:'Мастер и Маргарита', author:'М.А. Булгаков', status:'available'},
+    {emoji:'📕', title:'Тихий Дон', author:'М.А. Шолохов', status:'available'},
+    {emoji:'📗', title:'Анна Каренина', author:'Л.Н. Толстой', status:'taken'},
+    {emoji:'📘', title:'Отцы и дети', author:'И.С. Тургенев', status:'available'},
+    {emoji:'📙', title:'Герой нашего времени', author:'М.Ю. Лермонтов', status:'available'}
+];
+
+// Упражнения для физкультминутки
+const exercisesData = [
+    {emoji:'🙆', title:'Разминка шеи', desc:'Медленно поворачивайте голову вправо и влево. 5 раз в каждую сторону.'},
+    {emoji:'💪', title:'Разминка плеч', desc:'Поднимите плечи к ушам, задержите на 3 секунды, опустите. Повторите 5 раз.'},
+    {emoji:'🤸', title:'Наклоны', desc:'Наклонитесь вправо, затем влево. Руки на поясе. По 5 раз в каждую сторону.'},
+    {emoji:'👀', title:'Гимнастика для глаз', desc:'Посмотрите вдаль, затем на кончик носа. Повторите 5 раз. Поморгайте быстро 10 раз.'},
+    {emoji:'🧘', title:'Потягивания', desc:'Поднимите руки вверх, потянитесь к потолку. Задержитесь на 5 секунд. Опустите руки.'},
+    {emoji:'🦵', title:'Приседания', desc:'Сделайте 10 медленных приседаний. Спина прямая, колени не выходят за носки.'}
+];
+
+const breathingData = [
+    {emoji:'🌬️', title:'Квадратное дыхание', desc:'Вдох (4 сек) → Задержка (4 сек) → Выдох (4 сек) → Задержка (4 сек). Повторите 4 раза.'},
+    {emoji:'🎈', title:'Надуваем шарик', desc:'Глубокий вдох через нос. Медленный выдох через рот, как будто надуваете шарик. 5 раз.'},
+    {emoji:'🌊', title:'Морская волна', desc:'Вдох — поднимите руки вверх. Выдох — опустите руки вниз. Плавно, как волна. 6 раз.'}
+];
+
+// ===== ГЛОБАЛЬНЫЕ =====
+let currentUser = null;
+let timerInterval = null;
+let selectedCharms = [];
+let selectedAvatar = null;
+let customAvatar = null;
+let catchScore = 0;
+let catchInterval = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+    updateDateDisplay();
+});
+
+function updateDateDisplay() {
+    const days = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+    const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    const now = new Date();
+    document.getElementById('todayDate').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+}
+
+// ===== АВТОРИЗАЦИЯ =====
+function switchTab(tab, el) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+}
+
+function handleRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById('regName').value.trim();
+    const cls = document.getElementById('regClass').value;
+    const pass = document.getElementById('regPassword').value;
+    const pass2 = document.getElementById('regPassword2').value;
+    if (pass !== pass2) { showNotification('Пароли не совпадают!', 'warning'); return; }
+    const users = JSON.parse(localStorage.getItem('schoolUsers') || '[]');
+    if (users.find(u => u.name === name && u.class === cls)) { showNotification('Такой ученик уже есть!', 'warning'); return; }
+    const newUser = {name, class:cls, password:pass, theme:'default', charms:[], avatar:null, customAvatar:null};
+    users.push(newUser);
+    localStorage.setItem('schoolUsers', JSON.stringify(users));
+    currentUser = newUser;
+    showNotification('Регистрация успешна! Открываем шкафчик...', 'success');
+    setTimeout(() => playLockerAnimation(), 800);
+}
+
+function handleLogin(e) {
+    e.preventDefault();
+    const name = document.getElementById('loginName').value.trim();
+    const cls = document.getElementById('loginClass').value;
+    const pass = document.getElementById('loginPassword').value;
+    const users = JSON.parse(localStorage.getItem('schoolUsers') || '[]');
+    const user = users.find(u => u.name === name && u.class === cls && u.password === pass);
+    if (user) {
+        currentUser = user;
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        showNotification(`Добро пожаловать, ${name.split(' ')[0]}!`, 'success');
+        playLockerAnimation();
+    } else {
+        showNotification('Неверное ФИО, класс или пароль!', 'warning');
+    }
+}
+
+// ===== АНИМАЦИЯ ОТКРЫТИЯ ШКАФЧИКА =====
+function playLockerAnimation() {
+    const overlay = document.getElementById('lockerOpenOverlay');
+    overlay.style.display = 'flex';
+    overlay.classList.remove('opening');
+    setTimeout(() => overlay.classList.add('opening'), 100);
+    setTimeout(() => {
+        overlay.style.display = 'none';
+        overlay.classList.remove('opening');
+        showLocker();
+    }, 1400);
+}
+
+function showLocker() {
+    document.getElementById('authScreen').classList.remove('active');
+    document.getElementById('lockerScreen').classList.add('active');
+    const nameParts = currentUser.name.split(' ');
+    const shortName = nameParts.length >= 2 ? `${nameParts[0]} ${nameParts[1][0]}.` : currentUser.name;
+    document.getElementById('studentNameDisplay').textContent = currentUser.name;
+    document.getElementById('studentClassDisplay').textContent = currentUser.class;
+    document.getElementById('lockerNameplate').textContent = shortName;
+    
+    // Аватар
+    const avatarImg = document.getElementById('studentAvatar');
+    if (currentUser.customAvatar) {
+        avatarImg.src = currentUser.customAvatar;
+        avatarImg.style.display = 'block';
+    } else if (currentUser.avatar) {
+        // Создаём SVG с эмодзи
+        avatarImg.src = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23667eea' rx='50'/><text x='50' y='65' font-size='60' text-anchor='middle'>${encodeURIComponent(currentUser.avatar)}</text></svg>`;
+        avatarImg.style.display = 'block';
+    } else {
+        avatarImg.style.display = 'none';
+    }
+    
+    if (currentUser.theme) { document.body.className = `theme-${currentUser.theme}`; updateThemeSelection(); }
+    selectedCharms = currentUser.charms || [];
+    renderCharms();
+    updateCharmSelection();
+    const dayOfWeek = new Date().getDay();
+    document.getElementById('hwBadge').textContent = (homeworkData[dayOfWeek] || []).length;
+    const todayClubs = clubsData[dayOfWeek] || [];
+    document.getElementById('clubsCount').textContent = `${todayClubs.length} кружков`;
+    const urgent = remindersData.filter(r => r.urgent);
+    document.getElementById('reminderBadge').textContent = urgent.length;
+    if (urgent.length > 0) setTimeout(() => showNotification(`📢 ${urgent[0].text}`, 'warning'), 1500);
+}
+
+function logout() {
+    currentUser = null;
+    localStorage.removeItem('currentUser');
+    document.getElementById('lockerScreen').classList.remove('active');
+    document.getElementById('authScreen').classList.add('active');
+    document.getElementById('loginForm').reset();
+    showNotification('Шкафчик закрыт', 'info');
+}
+
+// ===== МОДАЛЬНЫЕ ОКНА =====
+function openModal(name) {
+    document.getElementById(`modal-${name}`).classList.add('active');
+    if (name === 'schedule') renderSchedule();
+    if (name === 'homework') renderHomework();
+    if (name === 'clubs') renderClubs();
+    if (name === 'timer') startTimer();
+    if (name === 'notebook') loadNotebook();
+    if (name === 'cheats') renderCheats();
+    if (name === 'reminders') renderReminders();
+    if (name === 'duty') renderDuty();
+    if (name === 'canteen') renderCanteen();
+    if (name === 'map') renderMap();
+    if (name === 'learn') renderLearn();
+    if (name === 'relax') { showRelaxTab('exercises', document.querySelector('.relax-tab')); }
+    if (name === 'library') renderLibrary();
+    if (name === 'avatar') loadAvatarModal();
+    if (name === 'design') { updateThemeSelection(); updateCharmSelection(); }
+}
+function closeModal(name) {
+    document.getElementById(`modal-${name}`).classList.remove('active');
+    if (name === 'timer' && timerInterval) clearInterval(timerInterval);
+    if (name === 'relax' && catchInterval) { clearInterval(catchInterval); catchInterval = null; }
+}
+
+// ===== РАСПИСАНИЕ =====
+function renderSchedule() {
+    const day = new Date().getDay();
+    const lessons = scheduleData[day] || [];
+    const c = document.getElementById('scheduleContent');
+    if (!lessons.length) { c.innerHTML = '<div class="empty-state"><i class="fas fa-coffee"></i><h3>Сегодня выходной!</h3></div>'; return; }
+    c.innerHTML = `<p style="margin-bottom:15px"><strong>Сегодня ${lessons.length} уроков:</strong></p>` + lessons.map((l, i) => `
+        <div class="schedule-item"><div class="schedule-time">${l.time}</div><div style="flex:1"><div class="schedule-subject">${i+1}. ${l.subject}</div><div class="schedule-teacher">${l.teacher}</div></div><div class="schedule-room">каб. ${l.room}</div></div>
+    `).join('');
+}
+
+// ===== ДЗ =====
+function renderHomework() {
+    const day = new Date().getDay();
+    const today = homeworkData[day] || [];
+    const tDay = day === 5 ? 1 : day + 1;
+    const tomorrow = homeworkData[tDay] || [];
+    const saved = JSON.parse(localStorage.getItem(`hw_done_${currentUser.name}`) || '{}');
+    document.getElementById('homeworkToday').innerHTML = today.length ? today.map((h, i) => {
+        const k = `${day}_${i}`, done = saved[k] ? 'checked' : '', cls = saved[k] ? 'done' : '';
+        return `<div class="homework-item ${cls}"><input type="checkbox" ${done} onchange="toggleHomework('${k}', this)"><div class="homework-subject">${h.subject}</div><div class="homework-task">${h.task}</div></div>`;
+    }).join('') : '<p style="color:#888; text-align:center">На сегодня ДЗ нет 🎉</p>';
+    document.getElementById('homeworkTomorrow').innerHTML = tomorrow.length ? tomorrow.map(h => `<div class="homework-item"><div class="homework-subject">${h.subject}</div><div class="homework-task">${h.task}</div></div>`).join('') : '<p style="color:#888; text-align:center">На завтра ДЗ нет</p>';
+}
+function toggleHomework(key, cb) {
+    const s = JSON.parse(localStorage.getItem(`hw_done_${currentUser.name}`) || '{}');
+    s[key] = cb.checked;
+    localStorage.setItem(`hw_done_${currentUser.name}`, JSON.stringify(s));
+    cb.closest('.homework-item').classList.toggle('done', cb.checked);
+}
+
+// ===== КРУЖКИ =====
+function renderClubs() {
+    const day = new Date().getDay();
+    const clubs = clubsData[day] || [];
+    const c = document.getElementById('clubsContent');
+    if (!clubs.length) { c.innerHTML = '<div class="empty-state"><i class="fas fa-bed"></i><h3>Сегодня кружков нет</h3></div>'; return; }
+    c.innerHTML = clubs.map(cl => `
+        <div class="schedule-item" style="border-left-color:#51cf66"><div class="schedule-time">${cl.time}</div><div style="flex:1"><div class="schedule-subject">${cl.name}</div><div class="schedule-teacher">${cl.teacher}</div></div><div class="schedule-room" style="background:#51cf66">${cl.room}</div></div>
+    `).join('');
+}
+
+// ===== ДЕЖУРСТВА =====
+function renderDuty() {
+    const currentWeek = getCurrentWeek();
+    let html = `<p style="margin-bottom:15px; color:#666"><strong>📅 Текущая неделя: ${currentWeek}</strong> (выделена жёлтым)</p>`;
+    html += '<table class="duty-table"><tr><th>Неделя</th><th>Классы</th><th>Зона</th><th>Ответственный</th></tr>';
+    dutyData.forEach(d => {
+        const cls = d.week === currentWeek ? 'current-week' : '';
+        html += `<tr class="${cls}"><td><strong>Неделя ${d.week}</strong></td><td>${d.classes}</td><td>${d.rooms}</td><td>${d.teacher}</td></tr>`;
+    });
+    html += '</table>';
+    html += '<div style="margin-top:20px; padding:15px; background:#e3f2fd; border-radius:12px; border-left:4px solid #667eea"><strong>💡 Напоминание:</strong> Дежурство начинается после 6 урока. Не забудь взять тряпку и средство для уборки!</div>';
+    document.getElementById('dutyContent').innerHTML = html;
+}
+
+// ===== СТОЛОВАЯ =====
+function renderCanteen() {
+    const day = new Date().getDay();
+    const menu = canteenMenu[day];
+    const c = document.getElementById('canteenContent');
+    if (!menu) { c.innerHTML = '<div class="empty-state"><i class="fas fa-utensils"></i><h3>Столовая не работает</h3><p>В выходные дни столовая закрыта</p></div>'; return; }
+    const days = ['Вс','Пн','Вт','Ср','Чт','Пт'];
+    let html = `<div class="menu-day"><h3>🍽️ Меню на ${days[day]} (${new Date().toLocaleDateString('ru-RU')})</h3>`;
+    let total = 0;
+    html += `<div class="menu-item"><div class="menu-item-name">🥣 Первое: ${menu.soup[0]}</div><div class="menu-item-price">${menu.soup[1]} ₽</div></div>`;
+    html += `<div class="menu-item"><div class="menu-item-name">🍗 Второе: ${menu.second[0]}</div><div class="menu-item-price">${menu.second[1]} ₽</div></div>`;
+    html += `<div class="menu-item"><div class="menu-item-name">🥤 Напиток: ${menu.drink[0]}</div><div class="menu-item-price">${menu.drink[1]} ₽</div></div>`;
+    html += `<div class="menu-item"><div class="menu-item-name">🥐 Выпечка: ${menu.extra[0]}</div><div class="menu-item-price">${menu.extra[1]} ₽</div></div>`;
+    total = menu.soup[1] + menu.second[1] + menu.drink[1] + menu.extra[1];
+    html += `<div class="menu-total">Итого комплексный обед: ${total} ₽</div></div>`;
+    html += '<div style="padding:15px; background:#fff3e0; border-radius:12px; border-left:4px solid #ff9800"><strong>🕐 Время работы:</strong> 8:00–15:30<br><strong>📍 Где:</strong> 1 этаж, столовая</div>';
+    c.innerHTML = html;
+}
+
+// ===== КАРТА ШКОЛЫ =====
+function renderMap() {
+    let html = '<div class="school-map">';
+    html += '<div style="text-align:center; margin-bottom:20px; padding:15px; background:linear-gradient(135deg, #667eea, #764ba2); color:white; border-radius:12px"><h3 style="margin-bottom:5px">🏫 МКОУ Убинская СОШ №2</h3><p style="font-size:0.9rem; opacity:0.9">2 этажа • 20 кабинетов</p></div>';
+    [1, 2].forEach(floor => {
+        html += `<div class="floor"><div class="floor-title"><i class="fas fa-building"></i> ${floor} этаж</div><div class="rooms-grid">`;
+        schoolMapData[floor].forEach(room => {
+            const cls = room.special ? 'room room-special' : 'room';
+            html += `<div class="${cls}"><div class="room-number">каб. ${room.number}</div><div class="room-name">${room.name}</div></div>`;
+        });
+        html += '</div></div>';
+    });
+    html += '<div style="margin-top:15px; padding:15px; background:#e8f5e9; border-radius:12px; border-left:4px solid #4caf50"><strong>📍 Адрес:</strong> Новосибирская область, Убинский район<br><strong>📞 Телефон:</strong> +7 (383) 000-00-00</div>';
+    html += '</div>';
+    document.getElementById('mapContent').innerHTML = html;
+}
+
+// ===== ЧТО ВЫУЧИТЬ =====
+function renderLearn() {
+    const day = new Date().getDay();
+    // Показываем 3 карточки в зависимости от дня
+    const items = [learnData[day % learnData.length], learnData[(day+1) % learnData.length], learnData[(day+2) % learnData.length]];
+    document.getElementById('learnContent').innerHTML = '<p style="margin-bottom:15px; color:#666"><strong>📚 Сегодня рекомендуется выучить:</strong></p>' + items.map(item => `
+        <div class="learn-card">
+            <span class="subject-tag">${item.subject}</span>
+            <h4>${item.title}</h4>
+            <div class="content">${item.content}</div>
+        </div>
+    `).join('');
+}
+
+// ===== ФИЗКУЛЬТМИНУТКА =====
+function showRelaxTab(tab, el) {
+    document.querySelectorAll('.relax-tab').forEach(t => t.classList.remove('active'));
+    if (el) el.classList.add('active');
+    const c = document.getElementById('relaxContent');
+    if (tab === 'exercises') {
+        c.innerHTML = exercisesData.map(ex => `
+            <div class="exercise-card">
+                <div class="exercise-emoji">${ex.emoji}</div>
+                <div class="exercise-title">${ex.title}</div>
+                <div class="exercise-desc">${ex.desc}</div>
+            </div>
+        `).join('');
+    } else if (tab === 'breathing') {
+        c.innerHTML = breathingData.map(ex => `
+            <div class="exercise-card">
+                <div class="exercise-emoji">${ex.emoji}</div>
+                <div class="exercise-title">${ex.title}</div>
+                <div class="exercise-desc">${ex.desc}</div>
+            </div>
+        `).join('');
+    } else if (tab === 'game') {
+        c.innerHTML = `
+            <div class="catch-game">
+                <h3 style="color:#5a4fcf; margin-bottom:10px">🎯 Поймай смайлик!</h3>
+                <p style="color:#666; margin-bottom:15px">Нажимай на смайлики как можно быстрее!</p>
+                <div class="game-field" id="gameField"></div>
+                <div class="game-score">Счёт: <span id="catchScore">0</span></div>
+                <button class="btn btn-primary" onclick="startCatchGame()" style="margin-top:15px; width:auto"><i class="fas fa-play"></i> Начать игру</button>
+            </div>
+        `;
+    }
+}
+
+function startCatchGame() {
+    catchScore = 0;
+    document.getElementById('catchScore').textContent = '0';
+    const field = document.getElementById('gameField');
+    field.innerHTML = '';
+    if (catchInterval) clearInterval(catchInterval);
+    
+    const emojis = ['😀','🎉','⭐','🌟','💎','🎈','🎯','🏆'];
+    let timeLeft = 20;
+    
+    const timer = setInterval(() => {
+        timeLeft--;
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            clearInterval(catchInterval);
+            field.innerHTML = `<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center"><div style="font-size:4rem">🏆</div><h3 style="color:#5a4fcf">Игра окончена!</h3><p style="font-size:1.3rem; font-weight:700">Твой счёт: ${catchScore}</p></div>`;
+            return;
+        }
+    }, 1000);
+    
+    catchInterval = setInterval(() => {
+        field.innerHTML = '';
+        const target = document.createElement('div');
+        target.className = 'catch-target';
+        target.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        target.style.left = Math.random() * 80 + '%';
+        target.style.top = Math.random() * 80 + '%';
+        target.onclick = () => {
+            catchScore++;
+            document.getElementById('catchScore').textContent = catchScore;
+            target.style.transform = 'scale(0)';
+            setTimeout(() => target.remove(), 200);
+        };
+        field.appendChild(target);
+    }, 800);
+}
+
+// ===== ТАЙМЕР =====
+function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    const now = new Date();
+    const cur = now.getHours() * 60 + now.getMinutes();
+    let current = null;
+    for (const l of lessonTimes) {
+        const [sh, sm] = l.start.split(':').map(Number);
+        const [eh, em] = l.end.split(':').map(Number);
+        if (cur >= sh*60+sm && cur < eh*60+em) { current = {...l, endMin: eh*60+em}; break; }
+    }
+    const td = document.getElementById('timerDisplay');
+    const tl = document.getElementById('timerLabel');
+    const te = document.getElementById('timerEvent');
+    if (current) {
+        tl.textContent = 'До конца урока';
+        te.textContent = current.name;
+        timerInterval = setInterval(() => {
+            const n = new Date();
+            const rem = (current.endMin - n.getHours()*60 - n.getMinutes())*60 - n.getSeconds();
+            if (rem <= 0) { clearInterval(timerInterval); td.textContent = '00:00'; showNotification('🔔 Перемена!', 'success'); return; }
+            td.textContent = `${Math.floor(rem/60).toString().padStart(2,'0')}:${(rem%60).toString().padStart(2,'0')}`;
+        }, 1000);
+    } else { tl.textContent = 'Сейчас перемена'; td.textContent = '—:—'; te.textContent = 'Отдыхайте!'; }
+    document.getElementById('lessonSchedule').innerHTML = '<h3 style="margin-top:20px; color:#5a4fcf">Расписание звонков:</h3>' + lessonTimes.map(l => `<div class="schedule-item"><div class="schedule-time">${l.start}-${l.end}</div><div class="schedule-subject">${l.name}</div></div>`).join('');
+}
+
+// ===== БЛОКНОТ =====
+function loadNotebook() {
+    document.getElementById('notebookText').value = localStorage.getItem(`notebook_${currentUser.name}`) || '';
+    const photos = JSON.parse(localStorage.getItem(`notebook_photos_${currentUser.name}`) || '[]');
+    document.getElementById('notebookPhotos').innerHTML = photos.map(p => `<img src="${p}" class="notebook-photo">`).join('');
+}
+function saveNotebook() { localStorage.setItem(`notebook_${currentUser.name}`, document.getElementById('notebookText').value); showNotification('Заметки сохранены!', 'success'); }
+function addPhoto(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = (ev) => { const p = JSON.parse(localStorage.getItem(`notebook_photos_${currentUser.name}`) || '[]'); p.push(ev.target.result); localStorage.setItem(`notebook_photos_${currentUser.name}`, JSON.stringify(p)); loadNotebook(); };
+    r.readAsDataURL(f);
+}
+
+// ===== ШПАРГАЛКИ =====
+function renderCheats() {
+    document.getElementById('cheatsContent').innerHTML = cheatsData.map(c => `<div class="cheat-card"><h4>${c.subject}: ${c.title}</h4>${c.content}${c.formulas.length ? '<div>' + c.formulas.map(f => `<div class="formula">${f}</div>`).join('') + '</div>' : ''}</div>`).join('');
+}
+
+// ===== НАПОМИНАНИЯ =====
+function renderReminders() {
+    document.getElementById('remindersContent').innerHTML = remindersData.map(r => `<div class="reminder-banner" style="${r.urgent ? '' : 'background:linear-gradient(135deg,#667eea,#764ba2)'}"><i class="fas ${r.urgent ? 'fa-exclamation-triangle' : 'fa-info-circle'}"></i><div style="flex:1"><strong>${r.text}</strong><div style="font-size:0.9rem; opacity:0.9">${r.date}</div></div></div>`).join('');
+}
+
+// ===== БИБЛИОТЕКА =====
+function renderLibrary() {
+    document.getElementById('libraryContent').innerHTML = '<p style="margin-bottom:15px; color:#666"><strong>📚 Книги в школьной библиотеке:</strong></p>' + libraryData.map(b => `
+        <div class="book-item">
+            <div class="book-emoji">${b.emoji}</div>
+            <div class="book-info">
+                <div class="book-title">${b.title}</div>
+                <div class="book-author">${b.author}</div>
+            </div>
+            <div class="book-status ${b.status}">${b.status === 'available' ? '✓ В наличии' : '✗ Выдана'}</div>
+        </div>
+    `).join('');
+}
+
+// ===== АВАТАР =====
+function loadAvatarModal() {
+    document.querySelectorAll('.avatar-option').forEach(el => {
+        el.classList.toggle('selected', el.dataset.avatar === currentUser.avatar && !currentUser.customAvatar);
+    });
+    const preview = document.getElementById('avatarPreview');
+    if (currentUser.customAvatar) {
+        preview.src = currentUser.customAvatar;
+        preview.style.display = 'block';
+    } else if (currentUser.avatar) {
+        preview.src = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23667eea' rx='50'/><text x='50' y='65' font-size='60' text-anchor='middle'>${encodeURIComponent(currentUser.avatar)}</text></svg>`;
+        preview.style.display = 'block';
+    } else {
+        preview.style.display = 'none';
+    }
+}
+
+function selectAvatar(avatar, el) {
+    document.querySelectorAll('.avatar-option').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedAvatar = avatar;
+    customAvatar = null;
+    document.getElementById('avatarPreview').style.display = 'block';
+    document.getElementById('avatarPreview').src = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23667eea' rx='50'/><text x='50' y='65' font-size='60' text-anchor='middle'>${encodeURIComponent(avatar)}</text></svg>`;
+}
+
+function uploadCustomAvatar(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        customAvatar = e.target.result;
+        selectedAvatar = null;
+        document.querySelectorAll('.avatar-option').forEach(el => el.classList.remove('selected'));
+        document.getElementById('avatarPreview').src = customAvatar;
+        document.getElementById('avatarPreview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+}
+
+function saveAvatar() {
+    if (selectedAvatar) {
+        currentUser.avatar = selectedAvatar;
+        currentUser.customAvatar = null;
+    } else if (customAvatar) {
+        currentUser.customAvatar = customAvatar;
+        currentUser.avatar = null;
+    }
+    const users = JSON.parse(localStorage.getItem('schoolUsers') || '[]');
+    const i = users.findIndex(u => u.name === currentUser.name && u.class === currentUser.class);
+    if (i !== -1) { users[i] = currentUser; localStorage.setItem('schoolUsers', JSON.stringify(users)); localStorage.setItem('currentUser', JSON.stringify(currentUser)); }
+    showLocker();
+    showNotification('Аватар сохранён!', 'success');
+    closeModal('avatar');
+}
+
+// ===== ДИЗАЙН =====
+function selectTheme(theme, el) { document.querySelectorAll('.design-option').forEach(e => e.classList.remove('selected')); el.classList.add('selected'); }
+function updateThemeSelection() { document.querySelectorAll('.design-option').forEach(el => el.classList.toggle('selected', el.dataset.theme === currentUser.theme)); }
+function toggleCharm(el) {
+    const c = el.dataset.charm;
+    if (el.classList.contains('selected')) { el.classList.remove('selected'); selectedCharms = selectedCharms.filter(x => x !== c); }
+    else { if (selectedCharms.length >= 3) { showNotification('Максимум 3 брелка!', 'warning'); return; } el.classList.add('selected'); selectedCharms.push(c); }
+}
+function updateCharmSelection() { document.querySelectorAll('.charm-option').forEach(el => el.classList.toggle('selected', selectedCharms.includes(el.dataset.charm))); }
+function renderCharms() { document.getElementById('charmsDisplay').innerHTML = selectedCharms.map(c => `<div class="charm">${c}</div>`).join(''); }
+function saveDesign() {
+    const sel = document.querySelector('.design-option.selected');
+    if (sel) { currentUser.theme = sel.dataset.theme; document.body.className = `theme-${currentUser.theme}`; }
+    currentUser.charms = selectedCharms;
+    renderCharms();
+    const users = JSON.parse(localStorage.getItem('schoolUsers') || '[]');
+    const i = users.findIndex(u => u.name === currentUser.name && u.class === currentUser.class);
+    if (i !== -1) { users[i] = currentUser; localStorage.setItem('schoolUsers', JSON.stringify(users)); localStorage.setItem('currentUser', JSON.stringify(currentUser)); }
+    showNotification('Дизайн сохранён!', 'success');
+    closeModal('design');
+}
+
+// ===== УВЕДОМЛЕНИЯ =====
+function showNotification(text, type='info') {
+    const n = document.getElementById('notification');
+    n.className = `notification show ${type}`;
+    document.getElementById('notificationText').textContent = text;
+    setTimeout(() => n.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
